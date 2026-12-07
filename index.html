@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meine Fragezeichen-Folgen</title>
+<meta name="theme-color" content="#0f2a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="???-Folgen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a pocket case-file for one listener – quick, tactile, a little mysterious.
+   IDEA: a cassette shelf; each episode is a spine you pull out and grade.
+   PICTURE: the episode list itself, with a big score stamp on every spine.
+   COLOUR+TYPE: ink-teal night ground, chalk paper cards, signal red stamp; Barlow Condensed + Barlow.
+   LAYOUT: one column, sticky top bar with progress, bottom-sheet editor, tabs Folgen / Auswertung. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ef,#0d1b1f);--card:light-dark(#ffffff,#15282d);--ink:light-dark(#14201f,#e9efec);--mute:light-dark(#5c6b69,#93a6a2);--line:light-dark(#d7dfdc,#24393e);--top:light-dark(#0f2a30,#081317);--red:#e0402f;--teal:light-dark(#1f7a74,#4fc1b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--top);color:#eaf2ef;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0}
+.top h1{font-size:30px;letter-spacing:.2px}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px;font-size:14px;color:#a9c3bd}
+.kpis b{font-family:"Barlow Condensed";font-size:22px;color:#fff;margin-right:4px}
+.bar{height:5px;background:#24434a;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tabs button{flex:1;min-height:44px;border:0;background:transparent;color:#a9c3bd;font-family:"Barlow Condensed";font-size:19px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--red)}
+.sync{font-size:12px;color:#7fa39b;float:right;margin-top:8px}
+</style>
+<header class="top">
+  <span class="sync" id="sync">auf diesem Gerät</span>
+  <h1>Meine Fragezeichen-Folgen</h1>
+  <div class="kpis"><span><b id="kN">0</b>bewertet</span><span><b id="kAvg">–</b>Ø Note</span><span><b id="kLeft">0</b>offen</span></div>
+  <div class="bar"><i id="kBar"></i></div>
+  <nav class="tabs" role="tablist"><button role="tab" id="tList" aria-selected="true">Folgen</button><button role="tab" id="tStats" aria-selected="false">Auswertung</button></nav>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
+.tools{display:grid;gap:10px;margin-bottom:12px}
+.search{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.next{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:"Barlow Condensed";font-size:21px}
+.list{display:grid;gap:8px}
+.ep{display:grid;grid-template-columns:48px 1fr 54px;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:10px;padding:10px 10px 10px 8px;min-height:64px}
+.ep.e0{border-left-color:#c9a227}.ep.e1{border-left-color:#3f7fbf}.ep.e2{border-left-color:#1f9a8a}.ep.e3{border-left-color:#8a5bb8}
+.ep .nr{font-family:"Barlow Condensed";font-size:24px;text-align:center;color:var(--mute)}
+.ep .t{font-weight:600;line-height:1.25}.ep .s{font-size:13px;color:var(--mute)}
+.stamp{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:"Barlow Condensed";font-size:22px;border:2px dashed var(--line);color:var(--mute)}
+.stamp.on{border:0;color:#fff}
+.ep.soon{opacity:.55}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+</style>
+<main>
+<section id="vList">
+  <div class="tools">
+    <button class="next" id="btnNext">Nächste offene Folge bewerten</button>
+    <input class="search" id="q" type="search" placeholder="Titel, Nummer oder Autor suchen" aria-label="Suchen">
+    <div class="chips" id="fChips"></div>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<style>
+.stats{display:grid;gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font-size:23px;margin-bottom:4px}.box p.h{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 46px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.row .lab small{display:block;color:var(--mute);font-size:12px}
+.dv{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
+.dv i{position:absolute;top:2px;height:12px;border-radius:3px}
+.row .v{text-align:right;font-family:"Barlow Condensed";font-size:19px;white-space:nowrap}
+.row.thin{opacity:.5}
+.big{display:flex;gap:22px;flex-wrap:wrap}.big div{font-size:13px;color:var(--mute)}.big b{display:block;font-family:"Barlow Condensed";font-size:34px;color:var(--ink)}
+.rank{display:grid;grid-template-columns:34px 1fr 40px;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.rank .v{text-align:right;font-family:"Barlow Condensed";font-size:19px}
+</style>
+<section id="vStats" hidden><div class="stats" id="stats"></div>
+<div class="box" style="margin-top:18px"><h2>Deine Daten</h2><p class="h">Alles liegt nur auf diesem Handy. Sichere ab und zu ein Backup – z. B. in iCloud Drive oder Google Drive. Die CSV-Datei kannst du Claude geben, um die Bewertungen in die Tabelle zu übertragen.</p>
+<div class="dbtn"><button id="xCsv">CSV exportieren</button><button id="xJson">Backup speichern</button><label class="lb">Backup laden<input type="file" id="xIn" accept=".json,application/json" hidden></label></div></div>
+<style>.dbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.dbtn button,.dbtn .lb{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:600;cursor:pointer;text-align:center}</style></section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;display:none;background:rgb(0 0 0/.45)}
+.sheet.open{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:16px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.6}}
+.panel h2{font-size:28px}.panel .meta{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.facts span{font-size:13px;padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.lbl{font-weight:600;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.notes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.notes button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:"Barlow Condensed";font-size:24px}
+.notes button[aria-pressed=true]{color:#fff;border-color:transparent;transform:scale(1.04)}
+.half{min-height:36px;padding:2px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.half[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel input[type=date],.panel textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.panel textarea{min-height:84px;resize:vertical}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:18px}
+.acts button{min-height:52px;border-radius:12px;font-family:"Barlow Condensed";font-size:20px;border:1px solid var(--line);background:var(--card)}
+.acts .save{background:var(--red);color:#fff;border:0}
+.x{float:right;min-width:44px;min-height:44px;border:0;background:transparent;font-size:26px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+    <button class="x" id="eClose" aria-label="Schließen">×</button>
+    <h2 id="eTitle"></h2>
+    <div class="meta" id="eMeta"></div>
+    <div class="facts" id="eFacts"></div>
+    <div class="lbl"><span>Note</span><button class="half" id="eHalf" aria-pressed="false">+ ½</button></div>
+    <div class="notes" id="eNotes"></div>
+    <div class="lbl">Gehört am</div>
+    <input type="date" id="eDate">
+    <div class="lbl">Fall-Typ</div>
+    <div class="chips" id="eFall" style="flex-wrap:wrap"></div>
+    <div class="lbl">Schauplatz</div>
+    <div class="chips" id="eOrt" style="flex-wrap:wrap"></div>
+    <div class="lbl">Meine Notiz</div>
+    <textarea id="eNote" placeholder="Was war gut, was nicht?"></textarea>
+    <div class="acts"><button id="eDel">Löschen</button><button class="save" id="eSave">Speichern</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const EP=[[1,"...und der Super-Papagei","Robert Arthur","1979-10-12",0,0,0,52,12,"100001000000"],[2,"...und der Phantomsee","William Arden","1979-10-12",0,0,0,46,14,"000000100000"],[3,"...und der Karpatenhund","M. V. Carey","1979-10-12",0,0,0,46,13,"000000000000"],[4,"...und die schwarze Katze","William Arden","1979-10-12",0,0,0,44,16,"000010000000"],[5,"...und der Fluch des Rubins","Robert Arthur","1979-10-12",0,0,0,49,13,"000000100000"],[6,"...und der sprechende Totenkopf","Robert Arthur","1979-10-12",0,0,0,46,15,"000010100000"],[7,"...und der unheimliche Drache","Nick West","1979-10-31",0,0,0,45,10,"000000000000"],[8,"...und der grüne Geist","Robert Arthur","1979-10-31",0,0,0,53,15,"000010000000"],[9,"...und die rätselhaften Bilder","William Arden","1979-10-31",0,0,0,47,14,"010010110000"],[10,"...und die flüsternde Mumie","Robert Arthur","1980-03-01",0,0,0,51,14,"000000100000"],[11,"...und das Gespensterschloss","Robert Arthur","1980-03-01",0,0,0,48,9,"010001100000"],[12,"...und der seltsame Wecker","Robert Arthur","1980-03-01",0,0,0,46,16,"100010000000"],[13,"...und der lachende Schatten","William Arden","1980-03-01",0,0,0,44,15,"010011100000"],[14,"...und das Bergmonster","M. V. Carey","1980-03-01",0,0,0,43,14,"000000000000"],[15,"...und der rasende Löwe","Nick West","1980-03-01",0,0,0,40,15,"000001110000"],[16,"...und der Zauberspiegel","M. V. Carey","1980-10-01",0,0,0,43,12,"000001010000"],[17,"...und die gefährliche Erbschaft","William Arden","1980-10-01",0,0,0,42,13,"010010000000"],[18,"...und die Geisterinsel","Robert Arthur","1980-10-01",0,0,0,43,15,"000000000001"],[19,"...und der Teufelsberg","William Arden","1980-10-01",0,0,0,45,13,"000000000000"],[20,"...und die flammende Spur","M. V. Carey","1980-10-09",0,0,0,47,14,"000011100000"],[21,"...und der tanzende Teufel","William Arden","1980-10-09",0,0,0,42,15,"000000000000"],[22,"...und der verschwundene Schatz","Robert Arthur","1981-05-13",0,0,0,44,16,"000000100000"],[23,"...und das Aztekenschwert","William Arden","1981-05-13",0,0,0,43,15,"010000010001"],[24,"...und die silberne Spinne","Robert Arthur","1981-05-13",0,0,0,42,16,"000001100000"],[25,"...und die singende Schlange","M. V. Carey","1981-10-19",0,0,0,46,15,"000001100000"],[26,"...und die Silbermine","M. V. Carey","1981-10-19",0,0,0,44,12,"000000000000"],[27,"...und der magische Kreis","M. V. Carey","1981-10-19",0,0,0,52,13,"000000000000"],[28,"...und der Doppelgänger","William Arden","1982-06-07",0,0,0,48,15,"000011100000"],[30,"...und das Riff der Haie","William Arden","1982-06-07",0,0,0,42,14,"000000000001"],[31,"...und das Narbengesicht","M. V. Carey","1983-03-11",0,0,0,50,15,"000000000000"],[32,"...und der Ameisenmensch","M. V. Carey","1983-03-11",0,0,0,44,14,"000010000000"],[33,"...und die bedrohte Ranch","M. V. Carey","1983-10-21",0,0,0,44,14,"000010010000"],[34,"...und der rote Pirat","William Arden","1984-04-05",0,0,0,44,10,"000000000001"],[35,"...und der Höhlenmensch","M. V. Carey","1984-10-16",0,0,0,54,17,"000000000000"],[36,"...und der Super-Wal","Marc Brandel","1985-05-29",0,0,0,48,10,"000010000000"],[37,"...und der heimliche Hehler","M. V. Carey","1985-11-01",0,0,0,55,12,"000010000000"],[38,"...und der unsichtbare Gegner","M. V. Carey","1986-03-17",0,0,0,43,10,"000000000001"],[39,"...und die Perlenvögel","Marc Brandel","1986-03-17",0,0,0,48,7,"000000000000"],[40,"...und der Automarder","William Arden","1986-11-27",0,0,0,47,17,"000011110000"],[41,"...und das Volk der Winde","Rose Estes","1987-09-17",0,0,0,54,12,"000000000000"],[42,"...und der weinende Sarg","Megan & H. W. Stine","1987-10-26",0,0,0,48,16,"000000000000"],[43,"...und der höllische Werwolf","M. V. Carey","1988-10-01",0,0,0,51,18,"000010000000"],[44,"...und der gestohlene Preis","Marc Brandel","1988-10-01",0,0,0,50,12,"000000100000"],[45,"...und das Gold der Wikinger","William Arden","1989-04-01",0,0,0,47,13,"000010100001"],[46,"...und der schrullige Millionär","M. V. Carey","1989-08-03",0,0,0,48,14,"000000000000"],[47,"...und der giftige Gockel","Megan & H. W. Stine","1989-11-30",0,0,0,47,12,"000010001000"],[48,"...und die gefährlichen Fässer","G. H. Stone","1989-11-30",0,0,0,48,12,"000000000001"],[49,"...und die Comic-Diebe","William McCay","1990-11-26",0,0,0,45,11,"000000000000"],[50,"...und der verschwundene Filmstar","Megan & H. W. Stine","1991-03-19",0,0,0,57,11,"000000000001"],[51,"...und der riskante Ritt","Marc Brandel","1991-03-19",0,0,0,55,8,"000000000000"],[52,"...und die Musikpiraten","G. H. Stone","1991-07-12",0,0,0,54,16,"000000000000"],[53,"...und die Automafia","William Arden","1991-07-12",0,0,0,53,13,"000000101000"],[54,"Gefahr im Verzug","Peter Lerangis","1992-02-17",0,0,0,51,13,"000000001000"],[55,"Gekaufte Spieler","Megan & H. W. Stine","1992-02-17",0,0,0,51,14,"000010001000"],[56,"Angriff der Computer-Viren","G. H. Stone","1992-09-14",0,0,0,49,14,"000000001010"],[57,"Tatort Zirkus","B. J. Henkel-Waidhofer","1994-07-18",1,0,0,43,12,"000101000000"],[58,"...und der verrückte Maler","B. J. Henkel-Waidhofer","1994-07-18",1,0,0,45,13,"000000110010"],[59,"Giftiges Wasser","B. J. Henkel-Waidhofer","1994-11-08",1,0,0,44,13,"000000000000"],[60,"Dopingmixer","B. J. Henkel-Waidhofer","1994-11-08",1,0,0,47,14,"000000100001"],[61,"...und die Rache des Tigers","B. J. Henkel-Waidhofer","1995-02-27",1,1,0,59,13,"000101000000"],[62,"Spuk im Hotel","B. J. Henkel-Waidhofer","1995-02-27",1,1,0,59,14,"000100000010"],[63,"Fußball-Gangster","B. J. Henkel-Waidhofer","1995-08-28",1,1,0,67,14,"000100111010"],[64,"Geisterstadt","B. J. Henkel-Waidhofer","1995-08-28",1,1,0,66,14,"000001100000"],[65,"Diamantenschmuggel","B. J. Henkel-Waidhofer","1995-12-04",1,1,1,60,16,"000000000000"],[66,"...und die Schattenmänner","B. J. Henkel-Waidhofer","1995-12-04",1,1,1,59,12,"000000000000"],[67,"...und das Geheimnis der Särge","B. J. Henkel-Waidhofer","1996-04-01",1,1,1,63,13,"000000000000"],[68,"...und der Schatz im Bergsee","B. J. Henkel-Waidhofer","1996-04-01",1,1,1,60,8,"000000000000"],[69,"Späte Rache","B. J. Henkel-Waidhofer","1996-08-05",1,2,1,66,16,"000100111001"],[70,"Schüsse aus dem Dunkel","B. J. Henkel-Waidhofer","1996-08-05",1,2,1,63,14,"000100000000"],[71,"...und die verschwundene Seglerin","B. J. Henkel-Waidhofer","1996-10-07",1,1,1,67,17,"000100110001"],[72,"Dreckiger Deal","B. J. Henkel-Waidhofer","1996-10-07",1,1,1,58,16,"000000000000"],[73,"Poltergeist","André Marx","1997-02-10",1,1,1,67,12,"100000001000"],[74,"...und das brennende Schwert","André Marx","1997-02-10",1,2,1,74,16,"000100110000"],[75,"Die Spur des Raben","André Marx","1997-07-14",1,1,1,56,11,"000000000001"],[76,"Stimmen aus dem Nichts","André Minninger","1997-09-08",1,1,1,70,13,"000000000000"],[77,"Pistenteufel","Ben Nevis","1997-12-08",1,1,1,59,15,"000000000000"],[78,"Das leere Grab","André Marx","1998-01-12",1,1,1,57,14,"000001110010"],[79,"Im Bann des Voodoo","André Minninger","1998-03-09",1,1,1,77,15,"000000000000"],[80,"Geheimsache Ufo","André Marx","1998-05-11",1,1,1,59,7,"000000000000"],[81,"Verdeckte Fouls","Ben Nevis","1998-07-08",1,1,1,50,13,"000000001001"],[82,"Die Karten des Bösen","André Minninger","1998-10-12",1,1,1,70,9,"000000000000"],[83,"Meuterei auf hoher See","André Marx","1999-02-08",1,1,1,59,11,"000000000001"],[84,"Musik des Teufels","André Marx","1999-02-08",1,1,1,60,9,"000000000101"],[85,"Feuerturm","Ben Nevis","1999-05-10",1,1,1,59,11,"000000000000"],[86,"Nacht in Angst","André Marx","1999-08-09",1,1,1,58,11,"000001000000"],[87,"Wolfsgesicht","Katharina Fischer","1999-10-11",1,1,1,55,13,"000100000000"],[88,"Vampir im Internet","André Minninger","1999-12-13",1,1,1,75,18,"000000000000"],[89,"Tödliche Spur","André Marx","2000-05-15",1,1,1,60,11,"000101000000"],[90,"Der Feuerteufel","André Marx","2000-05-15",1,1,1,59,7,"000000000000"],[91,"Labyrinth der Götter","André Marx","2000-08-14",1,1,1,60,8,"000000000001"],[92,"Todesflug","Ben Nevis","2000-10-09",1,1,1,59,8,"000000000000"],[93,"...und das Geisterschiff","André Marx","2000-11-27",1,1,1,60,9,"000000110000"],[94,"Das schwarze Monster","André Marx","2000-11-27",1,1,1,54,13,"000100100000"],[95,"Botschaft von Geisterhand","André Marx","2001-02-12",1,1,1,60,10,"000000000100"],[96,"...und der rote Rächer","Katharina Fischer","2001-04-09",1,1,1,53,12,"000000100001"],[97,"Insektenstachel","André Minninger","2001-06-11",1,1,1,68,9,"000000010000"],[98,"Tal des Schreckens","Ben Nevis","2001-08-13",1,1,1,63,14,"000000000000"],[99,"Rufmord","André Minninger","2001-09-10",1,1,1,76,15,"000100100000"],[100,"Toteninsel","André Marx","2001-10-15",1,1,1,167,15,"010001000100"],[101,"...und das Hexenhandy","André Minninger","2001-12-03",1,1,1,72,12,"000000000000"],[102,"Doppelte Täuschung","André Marx","2002-03-11",1,1,1,59,9,"000100000000"],[103,"Das Erbe des Meisterdiebs","André Marx","2002-05-13",1,1,1,64,11,"101000100000"],[104,"Gift per E-Mail","Ben Nevis","2002-07-08",1,1,2,69,11,"000100100000"],[105,"...und der Nebelberg","André Marx","2002-09-16",1,1,2,76,10,"000000000000"],[106,"Der Mann ohne Kopf","André Minninger","2002-09-16",1,1,2,71,17,"000100100000"],[107,"...und der Schatz der Mönche","Ben Nevis","2003-01-13",1,1,2,64,12,"000001000000"],[108,"Die sieben Tore","André Marx","2003-04-07",1,1,2,67,8,"000000000000"],[109,"Gefährliches Quiz","Marco Sonnleitner","2003-04-07",1,1,2,67,13,"000000000000"],[110,"Panik im Park","Marco Sonnleitner","2003-06-11",1,1,2,55,14,"000100000000"],[111,"Die Höhle des Grauens","Ben Nevis","2003-08-11",1,1,2,65,16,"000000000000"],[112,"Schlucht der Dämonen","Marco Sonnleitner","2003-10-13",1,1,2,59,10,"000000000000"],[113,"Das Auge des Drachen","André Marx","2003-11-24",1,1,2,60,10,"000000100000"],[114,"Die Villa der Toten","André Marx","2004-02-09",1,1,2,69,11,"000001100000"],[115,"Auf tödlichem Kurs","Ben Nevis","2004-04-05",1,1,2,70,13,"000110010000"],[116,"Codename: Cobra","Marco Sonnleitner","2004-06-14",1,1,2,62,11,"000100000000"],[117,"Der finstere Rivale","André Marx","2004-09-06",1,1,2,61,13,"010100010000"],[118,"Das düstere Vermächtnis","Ben Nevis","2004-09-06",1,1,2,67,15,"000010000000"],[119,"Der geheime Schlüssel","André Marx","2004-11-29",1,1,2,68,13,"000000010000"],[120,"Der schwarze Skorpion","Marco Sonnleitner","2005-01-10",1,1,2,59,9,"000000000000"],[121,"Spur ins Nichts","André Marx","2008-04-04",2,1,2,63,12,"000000000100"],[122,"...und der Geisterzug","Astrid Vollenbruch","2008-04-04",2,1,2,58,13,"000000000000"],[123,"Fußballfieber","Marco Sonnleitner","2008-05-04",2,1,2,61,9,"000000000000"],[124,"Geister-Canyon","Ben Nevis","2008-07-11",2,1,2,67,9,"000000000000"],[125,"Feuermond","André Marx","2008-10-10",2,1,2,219,26,"101101110000"],[126,"Schrecken aus dem Moor","Marco Sonnleitner","2008-11-14",2,1,2,67,11,"000000000000"],[127,"Schwarze Madonna","Astrid Vollenbruch","2008-12-05",2,1,2,73,14,"000100000000"],[128,"Schatten über Hollywood","Astrid Vollenbruch","2009-02-06",2,1,2,74,11,"000100000000"],[129,"SMS aus dem Grab","Ben Nevis","2009-03-13",2,1,2,79,18,"000000100000"],[130,"Der Fluch des Drachen","André Marx","2009-05-15",2,1,2,69,14,"010000110000"],[131,"Haus des Schreckens","Marco Sonnleitner","2009-07-02",2,1,2,71,13,"000000000000"],[132,"Spuk im Netz","Astrid Vollenbruch","2009-08-21",2,1,2,63,16,"000101000000"],[133,"Fels der Dämonen","Marco Sonnleitner","2009-10-02",2,1,2,58,13,"000000000000"],[134,"Der tote Mönch","Marco Sonnleitner","2009-10-02",2,1,2,67,11,"000100000000"],[135,"Fluch des Piraten","Ben Nevis","2009-11-27",2,1,2,71,10,"000000000000"],[136,"...und das versunkene Dorf","André Marx","2010-02-05",2,1,2,69,14,"000000000000"],[137,"Pfad der Angst","Astrid Vollenbruch","2010-03-12",2,1,2,78,10,"000000000000"],[138,"Die geheime Treppe","Marco Sonnleitner","2010-05-21",2,1,2,66,8,"000100000000"],[139,"Das Geheimnis der Diva","Astrid Vollenbruch","2010-07-09",2,1,2,64,18,"000101010000"],[140,"Stadt der Vampire","Marco Sonnleitner","2010-08-20",2,1,2,78,13,"000000000000"],[141,"...und die Fußball-Falle","Marco Sonnleitner","2010-10-01",2,1,2,59,16,"000100010000"],[142,"Tödliches Eis","Kari Erlhoff","2010-12-03",2,1,2,57,18,"000000000000"],[143,"...und die Poker-Hölle","Marco Sonnleitner","2010-12-03",2,1,2,60,12,"000100000000"],[144,"Zwillinge der Finsternis","Marco Sonnleitner","2011-01-28",2,1,2,71,12,"000100010000"],[145,"...und die Rache der Samurai","Ben Nevis","2011-03-04",2,1,2,62,12,"000000000000"],[146,"Der Biss der Bestie","Kari Erlhoff","2011-05-06",2,1,2,57,18,"000100110000"],[147,"Grusel auf Campbell Castle","Marco Sonnleitner","2011-06-24",2,1,2,63,16,"010100000000"],[148,"...und die feurige Flut","Kari Erlhoff","2011-08-19",2,1,2,67,12,"000100000000"],[149,"Der namenlose Gegner","Kari Erlhoff","2011-09-30",2,1,2,62,16,"010100000001"],[150,"Geisterbucht","Astrid Vollenbruch","2011-11-11",2,1,2,199,33,"000101000001"],[151,"Schwarze Sonne","Marco Sonnleitner","2012-01-20",2,1,2,66,20,"000100000000"],[152,"Skateboardfieber","Ben Nevis","2012-03-02",2,1,2,56,19,"000100000001"],[153,"...und das Fußballphantom","Marco Sonnleitner","2012-04-13",2,1,2,54,18,"000000000000"],[154,"Botschaft aus der Unterwelt","Kari Erlhoff","2012-05-18",2,1,2,71,22,"000110110000"],[155,"...und der Meister des Todes","Kari Erlhoff","2012-07-13",2,1,2,68,14,"000000000000"],[156,"Im Netz des Drachen","Marco Sonnleitner","2012-08-24",2,1,2,72,14,"000100000000"],[157,"Im Zeichen der Schlangen","Hendrik Buchna","2012-09-28",2,1,2,74,14,"010100010000"],[158,"...und der Feuergeist","Marco Sonnleitner","2012-11-30",2,1,2,57,17,"000000000000"],[159,"Nacht der Tiger","Marco Sonnleitner","2013-01-11",2,1,2,66,12,"000101110000"],[160,"Geheimnisvolle Botschaften","Christoph Dittert","2013-03-01",2,1,2,64,15,"000100000000"],[161,"Die blutenden Bilder","Kari Erlhoff","2013-05-10",2,1,2,71,14,"000100100000"],[162,"...und der schreiende Nebel","Hendrik Buchna","2013-07-12",2,1,2,73,13,"000000000000"],[163,"...und der verschollene Pilot","Ben Nevis","2013-08-30",2,1,2,74,6,"000100000000"],[164,"Fußball-Teufel","Marco Sonnleitner","2013-10-04",2,1,2,69,14,"000100000000"],[165,"Im Schatten des Giganten","Kari Erlhoff","2013-11-29",2,1,2,70,15,"000000000001"],[166,"...und die brennende Stadt","Christoph Dittert","2014-01-17",2,1,2,68,9,"000010000000"],[167,"...und das blaue Biest","Hendrik Buchna","2014-02-21",2,1,2,72,20,"000100000000"],[168,"GPS-Gangster","Marco Sonnleitner","2014-05-02",2,1,2,78,19,"000100000000"],[169,"Die Spur des Spielers","André Marx","2014-07-04",2,1,2,82,16,"000100110000"],[170,"Straße des Grauens","Kari Erlhoff","2014-08-29",2,1,2,80,20,"000010100000"],[171,"...und das Phantom aus dem Meer","Marco Sonnleitner","2014-10-03",2,1,2,67,21,"000000000000"],[172,"...und der Eisenmann","Ben Nevis","2014-11-28",2,1,2,73,14,"000100000000"],[173,"Dämon der Rache","Hendrik Buchna","2015-01-16",2,1,2,70,13,"000000000000"],[174,"...und das Tuch der Toten","Marco Sonnleitner","2015-03-06",2,1,2,63,12,"000100000000"],[175,"Schattenwelt","Dittert / Erlhoff / Buchna","2015-05-15",2,1,2,187,34,"000000000001"],[176,"...und der gestohlene Sieg","Marco Sonnleitner","2015-07-10",2,1,2,68,13,"000000000000"],[177,"Der Geist des Goldgräbers","André Marx","2015-10-02",2,1,2,69,13,"000000000000"],[178,"Der gefiederte Schrecken","Christoph Dittert","2015-12-04",2,1,2,66,11,"000100000000"],[179,"Die Rache des Untoten","Marco Sonnleitner","2016-01-15",2,1,2,72,16,"000000000000"],[180,"...und die flüsternden Puppen","André Minninger","2016-03-04",2,1,2,78,13,"010100000000"],[181,"Das Kabinett des Zauberers","André Marx","2016-05-13",2,1,2,74,17,"000100100000"],[182,"Im Haus des Henkers","Marco Sonnleitner","2016-07-22",2,1,2,76,23,"000100000001"],[183,"...und der letzte Song","Ben Nevis","2016-09-30",2,1,2,76,19,"000100110000"],[184,"...und der Hexengarten","Kari Erlhoff","2016-12-02",2,1,2,69,18,"000100000000"],[185,"...und der Mann ohne Augen","Christoph Dittert","2017-01-20",2,1,2,61,16,"000100000000"],[186,"Insel des Vergessens","André Marx","2017-03-10",2,1,2,73,16,"000100000000"],[187,"...und das silberne Amulett","Marco Sonnleitner","2017-05-19",2,1,3,67,17,"000100100000"],[188,"Signale aus dem Jenseits","André Minninger","2017-07-28",2,1,3,80,16,"000100110000"],[189,"...und der unsichtbare Passagier","Hendrik Buchna","2017-09-29",2,1,3,65,15,"000000000000"],[190,"...und die Kammer der Rätsel","Ben Nevis","2017-12-01",2,1,3,64,12,"000000110000"],[191,"Verbrechen im Nichts","Kari Erlhoff","2018-01-26",2,1,3,71,11,"000000000000"],[192,"Im Bann des Drachen","Christoph Dittert","2018-03-02",2,1,3,68,14,"000000000000"],[193,"Schrecken aus der Tiefe","Marco Sonnleitner","2018-05-11",2,1,3,70,19,"000100000000"],[194,"...und die Zeitreisende","André Minninger","2018-07-20",2,1,3,77,18,"000100100000"],[195,"Im Reich der Ungeheuer","Hendrik Buchna","2018-09-28",2,1,3,75,12,"000000100000"],[196,"Geheimnis des Bauchredners","André Marx","2018-11-30",2,1,3,79,13,"000000000000"],[197,"Im Auge des Sturms","Kari Erlhoff","2019-01-18",2,1,3,70,19,"000000000000"],[198,"Die Legende der Gaukler","Christoph Dittert","2019-03-08",2,1,3,69,19,"000100000000"],[199,"...und der grüne Kobold","Marco Sonnleitner","2019-05-17",2,1,3,75,13,"000000110000"],[200,"Feuriges Auge","André Marx","2019-07-19",2,1,3,295,30,"000100110000"],[201,"Höhenangst","André Minninger","2019-09-27",3,1,3,78,13,"000100000001"],[202,"Das weiße Grab","Ben Nevis","2019-11-29",3,1,3,76,10,"000000001000"],[203,"Tauchgang ins Ungewisse","Kari Erlhoff","2020-01-31",3,1,3,77,10,"000000000000"],[204,"Der dunkle Wächter","Ben Nevis","2020-03-13",3,1,3,69,11,"000100110000"],[205,"Das rätselhafte Erbe","Marco Sonnleitner","2020-05-15",3,1,3,71,17,"000100100000"],[206,"...und der Mottenmann","Christoph Dittert","2020-07-17",3,1,3,63,11,"000100000000"],[207,"Die falschen Detektive","Ben Nevis","2020-09-25",3,1,3,62,14,"000000000000"],[208,"Kelch des Schicksals","Kari Erlhoff","2021-01-15",3,1,3,71,18,"000100010000"],[209,"Kreaturen der Nacht","Marco Sonnleitner","2021-03-12",3,1,3,60,13,"000000100000"],[210,"...und die schweigende Grotte","Christoph Dittert","2021-06-11",3,1,3,60,11,"000000000000"],[211,"...und der Jadekönig","André Marx","2021-07-16",3,1,3,72,13,"000000000000"],[212,"...und der weiße Leopard","Hendrik Buchna","2021-09-17",3,1,3,73,13,"000000000000"],[213,"Der Fluch der Medusa","Marco Sonnleitner","2021-11-26",3,1,3,73,17,"000000100000"],[214,"...und der Geisterbunker","Ben Nevis","2022-02-04",3,1,3,66,15,"000000110000"],[215,"...und die verlorene Zeit","Christoph Dittert","2022-03-25",3,1,3,66,14,"000000000000"],[216,"Die Schwingen des Unheils","Hendrik Buchna","2022-05-27",3,1,3,65,12,"000000000000"],[217,"...und der Kristallschädel","André Marx","2022-07-15",3,1,3,75,15,"000100010000"],[218,"Im Netz der Lügen","Kari Erlhoff","2022-09-16",3,1,3,73,15,"000010100000"],[219,"...und die Teufelsklippe","Ben Nevis","2022-11-18",3,1,3,70,15,"000100000001"],[220,"Im Wald der Gefahren","André Marx","2023-01-20",3,1,3,74,13,"000000000000"],[221,"Manuskript des Satans","Hendrik Buchna","2023-03-03",3,1,3,66,10,"000000100000"],[222,"...und die Gesetzlosen","Kari Erlhoff","2023-05-12",3,1,3,77,15,"000000000000"],[223,"...und der Knochenmann","Marco Sonnleitner","2023-07-28",3,1,3,80,16,"000000110000"],[224,"Die Yacht des Verrats","Ben Nevis","2023-11-24",3,1,3,73,12,"000001000000"],[225,"...und der Puppenmacher","André Marx","2024-01-26",3,1,3,178,19,"000000110000"],[226,"Die Spur der Toten","André Minninger","2024-03-22",3,1,3,83,13,"000100000000"],[227,"Melodie der Rache","Christoph Dittert","2024-05-10",3,1,3,65,13,"000000000000"],[228,"Der Ruf der Krähen","André Minninger","2024-07-12",3,1,3,79,9,"000000000000"],[229,"Drehbuch der Täuschung","Hendrik Buchna","2024-09-06",3,1,3,79,15,"000100000000"],[230,"Der Tag der Toten","Marco Sonnleitner","2024-11-08",3,1,3,70,11,"000000000000"],[231,"...und der dreiäugige Schakal","Ben Nevis","2025-01-17",3,1,3,76,20,"000000011000"],[232,"Die Stadt aus Gold","Christoph Dittert","2025-03-21",3,1,3,75,11,"000000000000"],[233,"Die Nacht der Gewitter","Marco Sonnleitner","2025-05-23",3,1,3,69,17,"000000000000"],[234,"...und der lebende Tresor","André Minninger","2025-07-25",3,1,3,81,13,"000100000000"],[235,"...und das Fantasmofon","Kari Erlhoff","2025-09-12",3,1,3,82,13,"000000000000"],[236,"Im Bann des Barrakudas","Hendrik Buchna","2025-12-12",3,1,3,79,11,"000000100000"],[237,"...und der rote Büffel","André Marx","2026-02-20",3,1,3,79,14,"100100100000"],[238,"Falsche Schuld","Ben Nevis","2026-03-20",3,1,3,79,18,"000100100000"],[239,"Das Geheimnis der sieben Palmen","Marco Sonnleitner","2026-05-22",3,1,3,79,14,"000100000000"],[240,"...und die schwarze Rose","Ben Nevis","2026-07-24",3,1,3,69,15,"000000100000"],[241,"Meister des Lichts","Christoph Dittert","2026-09-18",3,1,3,79,13,"000000000000"],[242,"...und das weiße Auge","Marco Sonnleitner","2026-12-11",3,-1,-1,0,0,"000000000000"],[243,"Fußball-Skandal","Christoph Dittert","2027-02-19",3,-1,-1,0,0,"000000000000"],[244,"Das Lied der Knochenflöte","Kari Erlhoff","2027-03-19",3,-1,-1,0,0,"000000000000"],[245,"Rätsel des Mondes","Hendrik Buchna","2027-05-14",3,-1,-1,0,0,"000000000000"]];
+const ERA=["US-Klassiker","Deutsche Ära","Neuzeit I","Neuzeit II"];
+const SK=["H. G. Francis","André Minninger","Minninger & Dirk Anton"];
+const ER=["Peter Pasetti","Matthias Fuchs","Thomas Fritsch","Axel Milberg"];
+const FIG=["Victor Hugenay","Skinny Norris","Brittany","Inspektor Cotta","Kommissar Reynolds","Morton","Tante Mathilda","Onkel Titus","Kelly","Jelena","Lys","Eltern"];
+const FALL=["Grusel / scheinbar übernatürlich","Diebstahl / Kunstraub","Schatzsuche / Rätseljagd","Entführung / Vermisste","Betrug / Erpressung","Sabotage / Sport","Sonstiges"];
+const ORT=["Rocky Beach","Kalifornien","Rest der USA","Ausland"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const fmt=iso=>{const [y,m,d]=iso.split("-");return d+"."+m+"."+y};
+const num=x=>x.toFixed(1).replace(".",",");
+const col=v=>{const t=Math.max(0,Math.min(1,(v-1)/9));const h=Math.round(4+t*128);return `hsl(${h} 62% ${t>.45&&t<.7?40:44}%)`};
+const released=e=>e[3]<=today();
+let R={};let filter="alle";let cur=null;let pick={};
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)}
+function saveLocal(){try{localStorage.setItem("ddf-ratings",JSON.stringify(R))}catch(e){}}
+try{R=JSON.parse(localStorage.getItem("ddf-ratings")||"{}")||{}}catch(e){R={}}
+
+function kpis(){
+  const rel=EP.filter(released),vals=Object.values(R).map(r=>r.note).filter(Number.isFinite);
+  $("kN").textContent=vals.length;$("kLeft").textContent=rel.filter(e=>!R[e[0]]).length;
+  $("kAvg").textContent=vals.length?num(vals.reduce((a,b)=>a+b,0)/vals.length):"–";
+  $("kBar").style.width=(rel.length?vals.length/rel.length*100:0)+"%";
+}
+const FILTERS=[["alle","Alle"],["offen","Offen"],["bewertet","Bewertet"],["hug","Mit Hugenay"],["e0","US-Klassiker"],["e1","Deutsche Ära"],["e2","Neuzeit I"],["e3","Neuzeit II"]];
+$("fChips").innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${l}</button>`).join("");
+$("fChips").addEventListener("click",ev=>{const b=ev.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;for(const c of $("fChips").children)c.setAttribute("aria-pressed",c===b);renderList()});
+$("q").addEventListener("input",()=>renderList());
+
+function renderList(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=EP.filter(e=>{
+    if(filter==="offen"&&(R[e[0]]||!released(e)))return false;
+    if(filter==="bewertet"&&!R[e[0]])return false;
+    if(filter==="hug"&&e[9][0]!=="1")return false;
+    if(filter[0]==="e"&&filter.length===2&&e[4]!==+filter[1])return false;
+    if(q&&!(String(e[0])===q||e[1].toLowerCase().includes(q)||e[2].toLowerCase().includes(q)))return false;
+    return true});
+  $("list").innerHTML=rows.length?rows.map(e=>{const r=R[e[0]],soon=!released(e);
+    return `<button class="ep e${e[4]}${soon?" soon":""}" data-n="${e[0]}"><span class="nr">${e[0]}</span><span><span class="t">${esc(e[1])}</span><br><span class="s">${esc(e[2])} · ${soon?"erscheint "+fmt(e[3]):e[3].slice(0,4)}${e[9][0]==="1"?" · Hugenay":""}</span></span><span class="stamp${r?" on":""}" style="${r?"background:"+col(r.note):""}">${r?num(r.note).replace(",0",""):"?"}</span></button>`}).join(""):`<p class="empty">Keine Folge passt zu deiner Suche.</p>`;
+}
+$("list").addEventListener("click",ev=>{const b=ev.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
+$("btnNext").addEventListener("click",()=>{const e=EP.find(e=>released(e)&&!R[e[0]]);if(e)openEd(e[0]);else toast("Alles bewertet – Respekt!")});
+
+function chipRow(el,opts,key){el.innerHTML=opts.map(o=>`<button class="chip" data-v="${esc(o)}" aria-pressed="${pick[key]===o}">${esc(o)}</button>`).join("")}
+function paintNotes(){const base=Math.floor(pick.note||0),half=(pick.note||0)%1!==0;$("eHalf").setAttribute("aria-pressed",half);
+  for(const b of $("eNotes").children){const on=+b.dataset.v===base;b.setAttribute("aria-pressed",on);b.style.background=on?col(pick.note):""}}
+$("eNotes").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" aria-pressed="false">${v}</button>`).join("");
+$("eNotes").addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(!b)return;const half=$("eHalf").getAttribute("aria-pressed")==="true";pick.note=Math.min(10,+b.dataset.v+(half&&+b.dataset.v<10?.5:0));paintNotes()});
+$("eHalf").addEventListener("click",()=>{if(!pick.note){$("eHalf").setAttribute("aria-pressed",$("eHalf").getAttribute("aria-pressed")!=="true");return}const b=Math.floor(pick.note);pick.note=pick.note%1?b:Math.min(10,b+.5);if(b===10)pick.note=10;paintNotes()});
+for(const [id,key] of [["eFall","fall"],["eOrt","ort"]])$(id).addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(!b)return;pick[key]=pick[key]===b.dataset.v?null:b.dataset.v;for(const c of $(id).children)c.setAttribute("aria-pressed",c.dataset.v===pick[key])});
+
+function openEd(n){const e=EP.find(x=>x[0]===n);cur=e;const r=R[n]||{};pick={note:r.note||null,fall:r.fall||null,ort:r.ort||null};
+  $("eTitle").textContent=n+" · "+e[1];
+  $("eMeta").textContent=e[2]+" · erschienen "+fmt(e[3])+" · "+ERA[e[4]];
+  const f=[];if(e[6]>=0)f.push("Erzähler: "+ER[e[6]],"Skript: "+SK[e[5]],e[7]+" min",e[8]+" Sprechrollen");
+  FIG.forEach((x,i)=>{if(e[9][i]==="1")f.push(x)});
+  $("eFacts").innerHTML=f.map(x=>`<span>${esc(x)}</span>`).join("");
+  $("eHalf").setAttribute("aria-pressed","false");paintNotes();
+  $("eDate").value=r.date||today();$("eNote").value=r.notiz||"";
+  chipRow($("eFall"),FALL,"fall");chipRow($("eOrt"),ORT,"ort");
+  $("eDel").hidden=!R[n];$("sheet").classList.add("open");$("sheet").setAttribute("aria-hidden","false");
+  if(!released(e))toast("Diese Folge ist noch nicht erschienen");
+}
+function closeEd(){$("sheet").classList.remove("open");$("sheet").setAttribute("aria-hidden","true");cur=null}
+$("eClose").addEventListener("click",closeEd);
+$("sheet").addEventListener("click",ev=>{if(ev.target===$("sheet"))closeEd()});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&cur)closeEd()});
+
+async function persist(n,val){
+  if(val)R[n]=val;else delete R[n];saveLocal();renderAll();
+  toast(val?"Gespeichert":"Gelöscht")
+}
+$("eSave").addEventListener("click",()=>{if(!pick.note){toast("Bitte erst eine Note wählen");return}
+  const n=cur[0];const val={nr:n,note:pick.note,date:$("eDate").value||null,fall:pick.fall,ort:pick.ort,notiz:$("eNote").value.trim()||null,updated:Date.now()};
+  closeEd();persist(n,val)});
+$("eDel").addEventListener("click",()=>{const n=cur[0];closeEd();persist(n,null)});
+
+function grp(title,hint,items,overall){
+  const ok=items.filter(i=>i.n>0);
+  if(!ok.length)return `<div class="box"><h2>${title}</h2><p class="h">Noch keine Bewertungen in dieser Gruppe.</p></div>`;
+  return `<div class="box"><h2>${title}</h2><p class="h">${hint}</p>${items.map(i=>{if(!i.n)return `<div class="row thin"><span class="lab">${esc(i.l)}<small>0 bewertet${i.tot!=null?" von "+i.tot:""}</small></span><span class="dv"></span><span class="v">–</span></div>`;
+    const d=i.ref!=null?i.avg-i.ref:i.avg-overall,w=Math.min(50,Math.abs(d)/3*50);
+    return `<div class="row${i.n<3?" thin":""}"><span class="lab">${esc(i.l)}<small>${i.n} bewertet${i.tot!=null?" von "+i.tot:""} · Ø ${num(i.avg)}</small></span><span class="dv"><i style="${d>=0?"left:50%":"right:50%"};width:${w}%;background:${d>=0?"var(--teal)":"var(--red)"}"></i></span><span class="v">${(d>=0?"+":"−")+num(Math.abs(d))}</span></div>`}).join("")}</div>`}
+
+function renderStats(){
+  const rated=EP.filter(e=>R[e[0]]).map(e=>({e,v:R[e[0]].note,r:R[e[0]]}));
+  if(!rated.length){$("stats").innerHTML=`<div class="box"><h2>Noch nichts auszuwerten</h2><p class="h">Bewerte ein paar Folgen – hier erscheinen dann deine Tendenzen nach Figuren, Autor, Erzähler, Ära und mehr. Belastbar wird es ab etwa 5–10 Folgen pro Gruppe.</p></div>`;return}
+  const avg=a=>a.reduce((s,x)=>s+x,0)/a.length,all=avg(rated.map(x=>x.v));
+  const by=(fn,labels,totFn)=>labels.map((l,k)=>{const s=rated.filter(x=>fn(x)===k).map(x=>x.v);return{l,n:s.length,avg:s.length?avg(s):0,tot:totFn?EP.filter(e=>totFn(e)===k&&released(e)).length:null}});
+  const figs=FIG.map((l,i)=>{const w=rated.filter(x=>x.e[9][i]==="1").map(x=>x.v),wo=rated.filter(x=>x.e[9][i]!=="1").map(x=>x.v);return{l,n:w.length,avg:w.length?avg(w):0,ref:wo.length?avg(wo):all,tot:EP.filter(e=>e[9][i]==="1"&&released(e)).length}});
+  const authors=[...new Set(EP.map(e=>e[2]))].filter(a=>a!=="–").map(a=>{const s=rated.filter(x=>x.e[2]===a).map(x=>x.v);return{l:a,n:s.length,avg:s.length?avg(s):0,tot:EP.filter(e=>e[2]===a&&released(e)).length}}).sort((a,b)=>b.n-a.n||b.tot-a.tot);
+  const decs=[1970,1980,1990,2000,2010,2020];
+  const lens=[["unter 50 min",0,50],["50–64 min",50,65],["65–79 min",65,80],["80 min und mehr",80,1e4]];
+  const sorted=[...rated].sort((a,b)=>b.v-a.v||a.e[0]-b.e[0]);
+  const rank=(a)=>a.map(x=>`<div class="rank"><span class="cond" style="font-size:19px;color:var(--mute)">${x.e[0]}</span><span>${esc(x.e[1])}</span><span class="v" style="color:${col(x.v)}">${num(x.v)}</span></div>`).join("");
+  const best=Math.max(...rated.map(x=>x.v)),worst=Math.min(...rated.map(x=>x.v));
+  $("stats").innerHTML=`<div class="box"><div class="big"><div><b>${rated.length}</b>Folgen bewertet</div><div><b>${num(all)}</b>Ø Note</div><div><b>${num(best)}</b>beste</div><div><b>${num(worst)}</b>schwächste</div></div></div>`+
+   grp("Figuren: mit vs. ohne","Balken = dein Schnitt mit der Figur minus ohne sie. Blass = weniger als 3 Bewertungen.",figs,all)+
+   grp("Nach Erzähler","Abweichung von deinem Gesamtschnitt.",by(x=>x.e[6],ER,e=>e[6]),all)+
+   grp("Nach Ära","Abweichung von deinem Gesamtschnitt.",by(x=>x.e[4],ERA,e=>e[4]),all)+
+   grp("Nach Autor","Abweichung von deinem Gesamtschnitt.",authors,all)+
+   grp("Nach Fall-Typ","Nur Folgen, denen du einen Fall-Typ gegeben hast.",by(x=>FALL.indexOf(x.r.fall),FALL),all)+
+   grp("Nach Schauplatz","Nur Folgen mit Schauplatz.",by(x=>ORT.indexOf(x.r.ort),ORT),all)+
+   grp("Nach Laufzeit","Mehrteiler zählen mit der Summe aller Teile.",by(x=>lens.findIndex(([,a,b])=>x.e[7]>=a&&x.e[7]<b&&x.e[7]>0),lens.map(x=>x[0]),e=>lens.findIndex(([,a,b])=>e[7]>=a&&e[7]<b&&e[7]>0)),all)+
+   grp("Nach Jahrzehnt","Erscheinungsjahr des Hörspiels.",by(x=>decs.indexOf(Math.floor(+x.e[3].slice(0,4)/10)*10),decs.map(d=>d+"er"),e=>decs.indexOf(Math.floor(+e[3].slice(0,4)/10)*10)),all)+
+   `<div class="box"><h2>Meine Top 10</h2>${rank(sorted.slice(0,10))}</div><div class="box"><h2>Meine Flop 5</h2>${rank(sorted.slice(-5).reverse())}</div>`;
+}
+function renderAll(){kpis();renderList();if(!$("vStats").hidden)renderStats()}
+function tab(stats){$("vList").hidden=stats;$("vStats").hidden=!stats;$("tList").setAttribute("aria-selected",!stats);$("tStats").setAttribute("aria-selected",stats);if(stats)renderStats();window.scrollTo(0,0)}
+$("tList").addEventListener("click",()=>tab(false));$("tStats").addEventListener("click",()=>tab(true));
+renderAll();
+
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const stamp=()=>today();
+$("xCsv").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Nr","Titel","Note","Gehört am","Fall-Typ","Schauplatz","Notiz"]].concat(EP.filter(e=>R[e[0]]).map(e=>{const r=R[e[0]];return[e[0],e[1],String(r.note).replace(".",","),r.date?fmt(r.date):"",r.fall||"",r.ort||"",r.notiz||""]}));
+  dl("fragezeichen-bewertungen-"+stamp()+".csv","\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n"),"text/csv");toast("CSV erstellt")});
+$("xJson").addEventListener("click",()=>{dl("fragezeichen-backup-"+stamp()+".json",JSON.stringify({app:"ddf-ratings",v:1,saved:Date.now(),ratings:R}),"application/json");toast("Backup erstellt")});
+$("xIn").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const src=d&&d.ratings?d.ratings:d;let n=0;
+  for(const k in src){const v=src[k];if(v&&Number.isFinite(v.note)&&EP.some(e=>e[0]===+k)){R[k]={nr:+k,note:Math.max(1,Math.min(10,v.note)),date:typeof v.date==="string"?v.date.slice(0,10):null,fall:FALL.includes(v.fall)?v.fall:null,ort:ORT.includes(v.ort)?v.ort:null,notiz:typeof v.notiz==="string"?v.notiz.slice(0,2000):null,updated:v.updated||Date.now()};n++}}
+  saveLocal();renderAll();toast(n+" Bewertungen geladen")}catch(err){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
