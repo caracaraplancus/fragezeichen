@@ -158,6 +158,7 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 .notes button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:"Barlow Condensed";font-size:24px}
 .notes button[aria-pressed=true]{color:#fff;border-color:transparent;transform:scale(1.04)}
 .listen{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:6px}
+.spotweb{display:block;text-align:center;font-size:13px;color:var(--mute);margin-top:6px}
 .spot{display:grid;place-items:center;min-height:48px;border-radius:24px;background:#1db954;color:#06210f;font-weight:600;text-decoration:none}
 .pos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl{font-size:14px;color:var(--mute)}
 .pos button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px}
@@ -184,7 +185,8 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
     <div class="meta" id="eMeta"></div>
     <div class="facts" id="eFacts"></div>
     <div class="listen">
-      <a class="spot" id="eSpot" href="#" target="_blank" rel="noopener">Auf Spotify suchen</a>
+      <a class="spot" id="eSpot" href="#">In Spotify suchen</a>
+      <a class="spotweb" id="eSpotWeb" href="#" target="_blank" rel="noopener">Spotify-App nicht installiert? Im Browser öffnen</a>
       <div class="lbl" style="margin-top:12px"><span>Hörstand</span><small id="eProgHint">wird sofort gemerkt</small></div>
       <div class="pos"><span class="pl">Track</span><button id="tMinus" aria-label="Track zurück">−</button><input id="eTrack" type="number" inputmode="numeric" min="1" max="99" placeholder="–" aria-label="Track"><button id="tPlus" aria-label="Track vor">+</button>
       <span class="pl">bei</span><input id="eTime" type="text" inputmode="numeric" placeholder="mm:ss" maxlength="5" aria-label="Minute"><button id="eProgClr" class="clr">Leeren</button></div>
@@ -227,7 +229,9 @@ const fmt=iso=>{const [y,m,d]=iso.split("-");return d+"."+m+"."+y};
 const num=x=>x.toFixed(1).replace(".",",");
 const col=v=>{const t=Math.max(0,Math.min(1,(v-1)/9));return `hsl(${Math.round(4+t*128)} 62% 42%)`};
 const released=e=>e[3]<=today();
-const spot=e=>"https://open.spotify.com/search/"+encodeURIComponent("Die drei ??? "+e[0]+" "+e[1].replace(/^\.\.\./,"").trim());
+const spotQ=e=>"Die drei ??? Folge "+e[0]+" "+e[1].replace(/^\.\.\./,"").trim();
+const spot=e=>"https://open.spotify.com/search/"+encodeURIComponent(spotQ(e));
+const spotApp=e=>"spotify:search:"+encodeURIComponent(spotQ(e));
 const ptxt=p=>[p.track?"Track "+p.track:"",p.time?p.time:""].filter(Boolean).join(" · ");
 const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==="string").slice(0,20):(typeof v==="string"&&v?[v]:[]);
 function norm(k,v){if(!v||!Number.isFinite(v.note)||!EP.some(e=>e[0]===+k))return null;
@@ -252,7 +256,7 @@ function kpis(){
   $("kBar").style.width=(rel.length?vals.length/rel.length*100:0)+"%";
   const ps=Object.keys(P).map(Number).sort((a,b)=>P[b].updated-P[a].updated);
   if(ps.length){const e=EP.find(x=>x[0]===ps[0]);$("resume").hidden=false;
-    $("resume").innerHTML=`<span><b>Weiter: ${e[0]} · ${esc(e[1])}</b><small>${esc(ptxt(P[e[0]]))}${ps.length>1?" · "+(ps.length-1)+" weitere laufen":""}</small></span><a href="${spot(e)}" target="_blank" rel="noopener">Spotify</a><button data-n="${e[0]}">Öffnen</button>`}
+    $("resume").innerHTML=`<span><b>Weiter: ${e[0]} · ${esc(e[1])}</b><small>${esc(ptxt(P[e[0]]))}${ps.length>1?" · "+(ps.length-1)+" weitere laufen":""}</small></span><a href="${spotApp(e)}">Spotify</a><button data-n="${e[0]}">Öffnen</button>`}
   else $("resume").hidden=true;
   let last=0;try{last=+localStorage.getItem("ddf-backup-count")||0}catch(e){}
   const diff=Math.abs(vals.length-last);$("nudge").hidden=diff<10;
@@ -325,7 +329,7 @@ function openEd(n){const e=EP.find(x=>x[0]===n);cur=e;const r=R[n];
   const f=[];if(e[6]>=0)f.push("Erzähler: "+ER[e[6]],"Skript: "+SK[e[5]],e[7]+" min",e[8]+" Sprechrollen");
   FIG.forEach((x,i)=>{if(e[9][i]==="1")f.push(x)});
   $("eFacts").innerHTML=f.map(x=>`<span>${esc(x)}</span>`).join("");
-  $("eSpot").href=spot(e);const p=P[n];$("eTrack").value=p&&p.track?p.track:"";$("eTime").value=p&&p.time?p.time:"";$("eProgHint").textContent=p?"gemerkt":"wird sofort gemerkt";
+  $("eSpot").href=spotApp(e);$("eSpotWeb").href=spot(e);const p=P[n];$("eTrack").value=p&&p.track?p.track:"";$("eTime").value=p&&p.time?p.time:"";$("eProgHint").textContent=p?"gemerkt":"wird sofort gemerkt";
   paintSubs();paintNotes();$("eDate").value=(r&&r.date)||today();$("eNote").value=(r&&r.notiz)||"";
   chipRow($("eFall"),FALL,"fall");chipRow($("eReg"),REG,"reg");chipRow($("eUmg"),UMG,"umg");
   $("eDel").hidden=!r;$("sheet").classList.add("open");$("sheet").setAttribute("aria-hidden","false");
