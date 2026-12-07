@@ -52,7 +52,6 @@ button{cursor:pointer}
 <header class="top">
   <svg class="qs" aria-hidden="true" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice"><text x="250" y="120" font-size="150" transform="rotate(12 250 120)">?</text><text x="335" y="70" font-size="80" transform="rotate(-14 335 70)">?</text><text x="370" y="150" font-size="56" transform="rotate(20 370 150)">?</text><text x="180" y="55" font-size="44" transform="rotate(-8 180 55)">?</text></svg>
   <div class="brand">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#eaf2ef" stroke-width="3.5"/><path d="M21.5 21.5 31 31" stroke="#e0402f" stroke-width="5" stroke-linecap="round"/><text x="14" y="19.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="#eaf2ef">?</text></svg>
     <h1>Meine <em>???</em>-Folgen</h1>
   </div>
   <div class="kpis"><span><b id="kN">0</b>bewertet</span><span><b id="kAvg">–</b>Ø Note</span><span><b id="kLeft">0</b>offen</span></div>
@@ -67,7 +66,7 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 .next,.rnd{min-height:52px;border:0;border-radius:12px;font-family:"Barlow Condensed";font-size:20px}
 .next{background:var(--red);color:#fff}.rnd{background:var(--card);border:1px solid var(--line)}
 .search{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ftog{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -81,6 +80,11 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#fff4e5,#2c2414);border:1px solid light-dark(#f0d3a8,#5a4520);border-radius:12px;padding:10px 12px;font-size:14px}
 .nudge button{flex:none;min-height:40px;border:0;border-radius:10px;padding:4px 12px;background:var(--ink);color:var(--bg);font-weight:600}
+.resume{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid #1db954;border-radius:12px;padding:10px 10px 10px 12px}
+.resume b{display:block;font-family:"Barlow Condensed";font-size:19px;line-height:1.15}.resume small{color:var(--mute);font-size:13px}
+.resume a,.resume button{min-height:44px;display:grid;place-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink)}
+.resume a{background:#1db954;color:#06210f;border:0}
+.prog{color:#178a40;font-weight:600}
 .count{font-size:13px;color:var(--mute);margin:0 0 6px}
 .list{display:grid;gap:8px}
 .ep{display:grid;grid-template-columns:48px 1fr 54px;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:10px;padding:10px 10px 10px 8px;min-height:64px}
@@ -96,14 +100,16 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 <section id="vList">
   <div class="tools">
     <div class="two"><button class="next" id="btnNext">Nächste offene Folge</button><button class="rnd" id="btnRnd">Zufall</button></div>
+    <div class="resume" id="resume" hidden></div>
     <div class="nudge" id="nudge" hidden><span id="nudgeT"></span><button id="nudgeB">Sichern</button></div>
     <input class="search" id="q" type="search" placeholder="Titel, Nummer oder Autor suchen" aria-label="Suchen">
-    <div class="seg" id="seg"><button data-s="alle" aria-pressed="true">Alle</button><button data-s="offen" aria-pressed="false">Offen</button><button data-s="bewertet" aria-pressed="false">Bewertet</button></div>
+    <div class="seg" id="seg"><button data-s="alle" aria-pressed="true">Alle</button><button data-s="offen" aria-pressed="false">Offen</button><button data-s="laeuft" aria-pressed="false">Läuft</button><button data-s="bewertet" aria-pressed="false">Bewertet</button></div>
     <div class="ftog"><button id="fBtn" aria-expanded="false">Filter &amp; Sortierung</button><button class="reset" id="fReset" hidden>Zurücksetzen</button></div>
     <div class="fpanel" id="fPanel" hidden></div>
   </div>
   <p class="count" id="count"></p>
   <div class="list" id="list"></div>
+  <button class="foot" id="footAbout">Inoffizielles Fanprojekt · Über diese App</button>
 </section>
 
 <style>
@@ -119,6 +125,7 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 .big{display:flex;gap:22px;flex-wrap:wrap}.big div{font-size:13px;color:var(--mute)}.big b{display:block;font-family:"Barlow Condensed";font-size:34px;color:var(--ink)}
 .rank{display:grid;grid-template-columns:34px 1fr 40px;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .rank .v{text-align:right;font-family:"Barlow Condensed";font-size:19px}
+.about p{margin:0 0 10px;font-size:15px}.about a{color:var(--teal)}.foot{display:block;margin:22px auto 0;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px}
 .dbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .dbtn button,.dbtn .lb{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:600;cursor:pointer;text-align:center}
 </style>
@@ -126,6 +133,14 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
   <div class="stats" id="stats"></div>
   <div class="box" style="margin-top:18px"><h2>Deine Daten</h2><p class="h">Alles liegt nur auf diesem Handy. Sichere ab und zu ein Backup, z. B. in iCloud Drive oder Google Drive. Die CSV-Datei kannst du Claude geben, um die Bewertungen in die Tabelle zu übertragen.</p>
   <div class="dbtn"><button id="xCsv">CSV exportieren</button><button id="xJson">Backup speichern</button><label class="lb">Backup laden<input type="file" id="xIn" accept=".json,application/json" hidden></label></div></div>
+  <div class="box about" id="about" style="margin-top:18px"><h2>Über diese App</h2>
+  <p><b>Inoffizielles Fanprojekt.</b> Diese App ist ein privates, nicht-kommerzielles Projekt eines Fans, um eigene Hörspiel-Bewertungen festzuhalten. Sie steht in keiner Verbindung zu den Rechteinhabern der Serie, den Verlagen, Labels oder Sprecherinnen und Sprechern und wird von ihnen weder unterstützt noch geprüft.</p>
+  <p><b>Marken und Rechte.</b> „Die drei ???“ sowie alle Titel, Namen und Figuren der Serie sind Marken bzw. Werke ihrer jeweiligen Inhaber. Die App enthält keine Hörspiele, Cover, Logos, Klappentexte oder sonstigen Inhalte der Serie, sondern nur Eckdaten wie Nummer, Titel, Autor, Erscheinungsdatum und Laufzeit. Der Spotify-Knopf führt lediglich zur Spotify-Suche.</p>
+  <p><b>Datenquellen.</b> Episodendaten nach hoernews.de und Wikipedia; Skript, Erzähler, Laufzeit, Sprechrollen und Figuren nach <a href="https://dreimetadaten.de/" target="_blank" rel="noopener">dreimetadaten.de</a>. Ohne Gewähr auf Vollständigkeit und Richtigkeit.</p>
+  <p><b>Datenschutz.</b> Die App hat keine Konten, keine Cookies, kein Tracking und keine Werbung. Deine Bewertungen, Notizen und Hörstände werden ausschließlich im Speicher dieses Geräts abgelegt und nirgendwohin übertragen. Die App-Dateien werden über GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse (siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>). Beim Antippen des Spotify-Knopfs gelten die Bedingungen von Spotify.</p>
+  <p><b>Kontakt &amp; Quellcode.</b> <a id="repoLink" href="https://github.com/" target="_blank" rel="noopener">Projekt auf GitHub</a> – Hinweise oder Wünsche zur Entfernung bitte dort als „Issue“.</p>
+  <p class="h">Schrift: Barlow von Jeremy Tribby, SIL Open Font License 1.1.</p>
+  </div>
 </section>
 </main>
 
@@ -142,6 +157,15 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
 .notes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .notes button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:"Barlow Condensed";font-size:24px}
 .notes button[aria-pressed=true]{color:#fff;border-color:transparent;transform:scale(1.04)}
+.listen{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:6px}
+.spot{display:grid;place-items:center;min-height:48px;border-radius:24px;background:#1db954;color:#06210f;font-weight:600;text-decoration:none}
+.pos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl{font-size:14px;color:var(--mute)}
+.pos button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.pos input{width:64px;min-height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.pos #eTime{width:76px}.pos .clr{font-size:14px;padding:0 10px;margin-left:auto}
+.subs{display:grid;gap:6px}.subr{display:grid;grid-template-columns:96px repeat(5,1fr);gap:6px;align-items:center;font-size:15px}
+.subr button{min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-family:"Barlow Condensed";font-size:19px}
+.subr button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:transparent}
 .half{min-height:36px;padding:2px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px}
 .half[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .panel input[type=date],.panel textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
@@ -159,8 +183,16 @@ main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 90px}
     <h2 id="eTitle"></h2>
     <div class="meta" id="eMeta"></div>
     <div class="facts" id="eFacts"></div>
+    <div class="listen">
+      <a class="spot" id="eSpot" href="#" target="_blank" rel="noopener">Auf Spotify suchen</a>
+      <div class="lbl" style="margin-top:12px"><span>Hörstand</span><small id="eProgHint">wird sofort gemerkt</small></div>
+      <div class="pos"><span class="pl">Track</span><button id="tMinus" aria-label="Track zurück">−</button><input id="eTrack" type="number" inputmode="numeric" min="1" max="99" placeholder="–" aria-label="Track"><button id="tPlus" aria-label="Track vor">+</button>
+      <span class="pl">bei</span><input id="eTime" type="text" inputmode="numeric" placeholder="mm:ss" maxlength="5" aria-label="Minute"><button id="eProgClr" class="clr">Leeren</button></div>
+    </div>
     <div class="lbl"><span>Note</span><button class="half" id="eHalf" aria-pressed="false">+ ½</button></div>
     <div class="notes" id="eNotes"></div>
+    <div class="lbl"><span>Teilnoten</span><small>optional, 1–5</small></div>
+    <div class="subs" id="eSubs"></div>
     <div class="lbl">Gehört am</div>
     <input type="date" id="eDate">
     <div class="lbl"><span>Fall-Typ</span><small>mehrere möglich</small></div>
@@ -185,6 +217,7 @@ const FIG=["Victor Hugenay","Skinny Norris","Brittany","Inspektor Cotta","Kommis
 const FALL=["Grusel / scheinbar übernatürlich","Diebstahl / Kunstraub","Schatzsuche / Rätseljagd","Entführung / Vermisste","Betrug / Erpressung","Schmuggel / Fälschung","Sabotage / Sport","Spionage / Technik","Tiere / Natur","Sonstiges"];
 const REG=["Rocky Beach","Los Angeles & Hollywood","Kalifornien (sonst)","Rest der USA","Mexiko & Lateinamerika","Europa","Asien & Rest der Welt"];
 const UMG=["Stadt & Vorort","Küste & Meer","Insel","Wüste","Berge & Wald","Unter Tage","Altes Anwesen / Spukhaus","Film, Theater & Zirkus"];
+const SUBS=[["sp","Spannung"],["at","Atmosphäre"],["au","Auflösung"]];
 const LEGACY={"Kalifornien":"Kalifornien (sonst)"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -194,15 +227,21 @@ const fmt=iso=>{const [y,m,d]=iso.split("-");return d+"."+m+"."+y};
 const num=x=>x.toFixed(1).replace(".",",");
 const col=v=>{const t=Math.max(0,Math.min(1,(v-1)/9));return `hsl(${Math.round(4+t*128)} 62% 42%)`};
 const released=e=>e[3]<=today();
+const spot=e=>"https://open.spotify.com/search/"+encodeURIComponent("Die drei ??? "+e[0]+" "+e[1].replace(/^\.\.\./,"").trim());
+const ptxt=p=>[p.track?"Track "+p.track:"",p.time?p.time:""].filter(Boolean).join(" · ");
 const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==="string").slice(0,20):(typeof v==="string"&&v?[v]:[]);
 function norm(k,v){if(!v||!Number.isFinite(v.note)||!EP.some(e=>e[0]===+k))return null;
   const ort=arr(v.ort).map(x=>LEGACY[x]||x);const reg=ort.filter(x=>!UMG.includes(x)),umg=ort.filter(x=>UMG.includes(x));
-  return{nr:+k,note:Math.max(1,Math.min(10,v.note)),date:typeof v.date==="string"?v.date.slice(0,10):null,fall:arr(v.fall),reg:arr(v.reg).concat(reg).filter((x,i,a)=>a.indexOf(x)===i),umg:arr(v.umg).concat(umg).filter((x,i,a)=>a.indexOf(x)===i),notiz:typeof v.notiz==="string"?v.notiz.slice(0,2000):null,updated:v.updated||Date.now()}}
-let R={};let cur=null;let pick={};
+  return{nr:+k,note:Math.max(1,Math.min(10,v.note)),date:typeof v.date==="string"?v.date.slice(0,10):null,fall:arr(v.fall),reg:arr(v.reg).concat(reg).filter((x,i,a)=>a.indexOf(x)===i),umg:arr(v.umg).concat(umg).filter((x,i,a)=>a.indexOf(x)===i),sub:normSub(v.sub),notiz:typeof v.notiz==="string"?v.notiz.slice(0,2000):null,updated:v.updated||Date.now()}}
+function normSub(s){const o={};if(s&&typeof s==="object")for(const [k] of SUBS)if(Number.isInteger(s[k])&&s[k]>=1&&s[k]<=5)o[k]=s[k];return o}
+function normP(k,v){if(!v||!EP.some(e=>e[0]===+k))return null;const tr=Number.isInteger(v.track)&&v.track>0&&v.track<100?v.track:null;const tm=typeof v.time==="string"&&/^\d{1,3}:\d{2}$/.test(v.time)?v.time:null;return tr||tm?{track:tr,time:tm,updated:v.updated||Date.now()}:null}
+let R={};let P={};let cur=null;let pick={};
 const F={s:"alle",era:"",er:"",fig:"",fall:"",sort:"nr"};
 try{const raw=JSON.parse(localStorage.getItem("ddf-ratings")||"{}")||{};for(const k in raw){const v=norm(k,raw[k]);if(v)R[k]=v}}catch(e){R={}}
+try{const raw=JSON.parse(localStorage.getItem("ddf-progress")||"{}")||{};for(const k in raw){const v=normP(k,raw[k]);if(v)P[k]=v}}catch(e){P={}}
 try{Object.assign(F,JSON.parse(localStorage.getItem("ddf-filter")||"{}"))}catch(e){}
 function saveLocal(){try{localStorage.setItem("ddf-ratings",JSON.stringify(R))}catch(e){toast("Speichern auf dem Gerät fehlgeschlagen")}}
+function saveP(){try{localStorage.setItem("ddf-progress",JSON.stringify(P))}catch(e){}}
 function saveF(){try{localStorage.setItem("ddf-filter",JSON.stringify(F))}catch(e){}}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1900)}
 
@@ -211,6 +250,10 @@ function kpis(){
   $("kN").textContent=vals.length;$("kLeft").textContent=rel.filter(e=>!R[e[0]]).length;
   $("kAvg").textContent=vals.length?num(vals.reduce((a,b)=>a+b,0)/vals.length):"–";
   $("kBar").style.width=(rel.length?vals.length/rel.length*100:0)+"%";
+  const ps=Object.keys(P).map(Number).sort((a,b)=>P[b].updated-P[a].updated);
+  if(ps.length){const e=EP.find(x=>x[0]===ps[0]);$("resume").hidden=false;
+    $("resume").innerHTML=`<span><b>Weiter: ${e[0]} · ${esc(e[1])}</b><small>${esc(ptxt(P[e[0]]))}${ps.length>1?" · "+(ps.length-1)+" weitere laufen":""}</small></span><a href="${spot(e)}" target="_blank" rel="noopener">Spotify</a><button data-n="${e[0]}">Öffnen</button>`}
+  else $("resume").hidden=true;
   let last=0;try{last=+localStorage.getItem("ddf-backup-count")||0}catch(e){}
   const diff=Math.abs(vals.length-last);$("nudge").hidden=diff<10;
   $("nudgeT").textContent=diff+" neue Bewertungen seit dem letzten Backup.";
@@ -234,6 +277,7 @@ function visible(){
   let rows=EP.filter(e=>{const r=R[e[0]];
     if(F.s==="offen"&&(r||!released(e)))return false;
     if(F.s==="bewertet"&&!r)return false;
+    if(F.s==="laeuft"&&!P[e[0]])return false;
     if(F.era!==""&&e[4]!==+F.era)return false;
     if(F.er!==""&&e[6]!==+F.er)return false;
     if(F.fig!==""&&e[9][+F.fig]!=="1")return false;
@@ -247,8 +291,9 @@ function visible(){
 function renderList(){
   const rows=visible();$("count").textContent=rows.length+(rows.length===1?" Folge":" Folgen");
   $("list").innerHTML=rows.length?rows.map(e=>{const r=R[e[0]],soon=!released(e);
-    return `<button class="ep e${e[4]}${soon?" soon":""}" data-n="${e[0]}"><span class="nr">${e[0]}</span><span><span class="t">${esc(e[1])}</span><br><span class="s">${esc(e[2])} · ${soon?"erscheint "+fmt(e[3]):e[3].slice(0,4)}${r&&r.date?" · gehört "+fmt(r.date):""}</span></span><span class="stamp${r?" on":""}" style="${r?"background:"+col(r.note):""}">${r?num(r.note).replace(",0",""):"?"}</span></button>`}).join(""):`<p class="empty">Keine Folge passt zu Suche und Filter.</p>`;
+    return `<button class="ep e${e[4]}${soon?" soon":""}" data-n="${e[0]}"><span class="nr">${e[0]}</span><span><span class="t">${esc(e[1])}</span><br><span class="s">${esc(e[2])} · ${soon?"erscheint "+fmt(e[3]):e[3].slice(0,4)}${r&&r.date?" · gehört "+fmt(r.date):""}${P[e[0]]?` · <span class="prog">▶ ${esc(ptxt(P[e[0]]))}</span>`:""}</span></span><span class="stamp${r?" on":""}" style="${r?"background:"+col(r.note):""}">${r?num(r.note).replace(",0",""):"?"}</span></button>`}).join(""):`<p class="empty">Keine Folge passt zu Suche und Filter.</p>`;
 }
+$("resume").addEventListener("click",ev=>{const b=ev.target.closest("button[data-n]");if(b)openEd(+b.dataset.n)});
 $("list").addEventListener("click",ev=>{const b=ev.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
 const open=()=>EP.filter(e=>released(e)&&!R[e[0]]);
 $("btnNext").addEventListener("click",()=>{const o=open();if(o.length)openEd(o[0][0]);else toast("Alles bewertet – Respekt!")});
@@ -257,6 +302,16 @@ $("btnRnd").addEventListener("click",()=>{const o=open();if(o.length)openEd(o[Ma
 function chipRow(el,opts,key){const extra=pick[key].filter(x=>!opts.includes(x));el.innerHTML=opts.concat(extra).map(o=>`<button class="chip" data-v="${esc(o)}" aria-pressed="${pick[key].includes(o)}">${esc(o)}</button>`).join("")}
 function paintNotes(){const base=Math.floor(pick.note||0);$("eHalf").setAttribute("aria-pressed",(pick.note||0)%1!==0||pick.halfWanted===true);
   for(const b of $("eNotes").children){const on=+b.dataset.v===base;b.setAttribute("aria-pressed",on);b.style.background=on?col(pick.note):""}}
+$("eSubs").innerHTML=SUBS.map(([k,l])=>`<div class="subr" data-k="${k}"><span>${l}</span>${[1,2,3,4,5].map(v=>`<button data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>`).join("");
+function paintSubs(){for(const row of $("eSubs").children){const k=row.dataset.k;for(const b of row.querySelectorAll("button"))b.setAttribute("aria-pressed",pick.sub[k]===+b.dataset.v)}}
+$("eSubs").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;const k=b.closest(".subr").dataset.k,v=+b.dataset.v;if(pick.sub[k]===v)delete pick.sub[k];else pick.sub[k]=v;paintSubs()});
+function progSave(){const n=cur[0];let tr=parseInt($("eTrack").value,10);tr=tr>0&&tr<100?tr:null;let tm=$("eTime").value.trim().replace(/[.,]/,":");
+  if(/^\d{1,2}$/.test(tm))tm=tm+":00";else if(/^\d{3,4}$/.test(tm))tm=tm.slice(0,-2)+":"+tm.slice(-2);if(/^\d{1,3}:\d$/.test(tm))tm=tm.replace(/:(\d)$/,":0$1");if(!/^\d{1,3}:[0-5]\d$/.test(tm))tm=null;
+  if(tr||tm)P[n]={track:tr,time:tm,updated:Date.now()};else delete P[n];saveP();$("eProgHint").textContent=P[n]?"gemerkt":"wird sofort gemerkt";renderAll()}
+$("eTrack").addEventListener("change",progSave);$("eTime").addEventListener("change",()=>{progSave();const p=P[cur[0]];$("eTime").value=p&&p.time?p.time:""});
+$("tPlus").addEventListener("click",()=>{$("eTrack").value=Math.min(99,(parseInt($("eTrack").value,10)||0)+1);progSave()});
+$("tMinus").addEventListener("click",()=>{const v=(parseInt($("eTrack").value,10)||1)-1;$("eTrack").value=v>0?v:"";progSave()});
+$("eProgClr").addEventListener("click",()=>{$("eTrack").value="";$("eTime").value="";progSave()});
 $("eNotes").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" aria-pressed="false">${v}</button>`).join("");
 $("eNotes").addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(!b)return;const v=+b.dataset.v;pick.note=pick.halfWanted&&v<10?v+.5:v;pick.halfWanted=false;paintNotes()});
 $("eHalf").addEventListener("click",()=>{if(!pick.note){pick.halfWanted=!pick.halfWanted;paintNotes();return}const b=Math.floor(pick.note);pick.note=pick.note%1?b:(b<10?b+.5:10);paintNotes()});
@@ -264,13 +319,14 @@ for(const [id,key] of [["eFall","fall"],["eReg","reg"],["eUmg","umg"]])$(id).add
   pick[key]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);b.setAttribute("aria-pressed",pick[key].includes(v))});
 
 function openEd(n){const e=EP.find(x=>x[0]===n);cur=e;const r=R[n];
-  pick={note:r?r.note:null,halfWanted:false,fall:r?[...r.fall]:[],reg:r?[...r.reg]:[],umg:r?[...r.umg]:[]};
+  pick={note:r?r.note:null,halfWanted:false,sub:r?{...r.sub}:{},fall:r?[...r.fall]:[],reg:r?[...r.reg]:[],umg:r?[...r.umg]:[]};
   $("eTitle").textContent=n+" · "+e[1];
   $("eMeta").textContent=e[2]+" · erschienen "+fmt(e[3])+" · "+ERA[e[4]];
   const f=[];if(e[6]>=0)f.push("Erzähler: "+ER[e[6]],"Skript: "+SK[e[5]],e[7]+" min",e[8]+" Sprechrollen");
   FIG.forEach((x,i)=>{if(e[9][i]==="1")f.push(x)});
   $("eFacts").innerHTML=f.map(x=>`<span>${esc(x)}</span>`).join("");
-  paintNotes();$("eDate").value=(r&&r.date)||today();$("eNote").value=(r&&r.notiz)||"";
+  $("eSpot").href=spot(e);const p=P[n];$("eTrack").value=p&&p.track?p.track:"";$("eTime").value=p&&p.time?p.time:"";$("eProgHint").textContent=p?"gemerkt":"wird sofort gemerkt";
+  paintSubs();paintNotes();$("eDate").value=(r&&r.date)||today();$("eNote").value=(r&&r.notiz)||"";
   chipRow($("eFall"),FALL,"fall");chipRow($("eReg"),REG,"reg");chipRow($("eUmg"),UMG,"umg");
   $("eDel").hidden=!r;$("sheet").classList.add("open");$("sheet").setAttribute("aria-hidden","false");
   if(!released(e))toast("Diese Folge ist noch nicht erschienen");
@@ -281,9 +337,11 @@ $("sheet").addEventListener("click",ev=>{if(ev.target===$("sheet"))closeEd()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&cur)closeEd()});
 function persist(n,val){if(val)R[n]=val;else delete R[n];saveLocal();renderAll();toast(val?"Gespeichert":"Gelöscht")}
 $("eSave").addEventListener("click",()=>{if(!pick.note){toast("Bitte erst eine Note wählen");return}
-  const n=cur[0];const val={nr:n,note:pick.note,date:$("eDate").value||null,fall:pick.fall,reg:pick.reg,umg:pick.umg,notiz:$("eNote").value.trim()||null,updated:Date.now()};
+  const n=cur[0];const val={nr:n,note:pick.note,date:$("eDate").value||null,fall:pick.fall,reg:pick.reg,umg:pick.umg,sub:pick.sub,notiz:$("eNote").value.trim()||null,updated:Date.now()};
+  if(P[n]){delete P[n];saveP()}
   closeEd();persist(n,val)});
-$("eDel").addEventListener("click",()=>{const n=cur[0];closeEd();persist(n,null)});
+let undo=null;
+$("eDel").addEventListener("click",()=>{const n=cur[0];undo={n,v:R[n]};closeEd();persist(n,null)});
 
 function grp(title,hint,items,overall){
   if(!items.some(i=>i.n>0))return `<div class="box"><h2>${title}</h2><p class="h">Noch keine Bewertungen in dieser Gruppe.</p></div>`;
@@ -291,6 +349,11 @@ function grp(title,hint,items,overall){
     const d=i.avg-(i.ref!=null?i.ref:overall),w=Math.min(50,Math.abs(d)/3*50);
     return `<div class="row${i.n<3?" thin":""}"><span class="lab">${esc(i.l)}<small>${i.n} bewertet${i.tot!=null?" von "+i.tot:""} · Ø ${num(i.avg)}</small></span><span class="dv"><i style="${d>=0?"left:50%":"right:50%"};width:${w}%;background:${d>=0?"var(--teal)":"var(--red)"}"></i></span><span class="v">${(d>=0?"+":"−")+num(Math.abs(d))}</span></div>`}).join("")}</div>`}
 
+function corr(a,b){const n=a.length;if(n<5)return null;const ma=a.reduce((s,x)=>s+x,0)/n,mb=b.reduce((s,x)=>s+x,0)/n;let c=0,va=0,vb=0;for(let i=0;i<n;i++){c+=(a[i]-ma)*(b[i]-mb);va+=(a[i]-ma)**2;vb+=(b[i]-mb)**2}return va&&vb?c/Math.sqrt(va*vb):null}
+function subBox(rated){const rows=SUBS.map(([k,l])=>{const xs=rated.filter(x=>x.r.sub[k]);const s=xs.map(x=>x.r.sub[k]);return{l,n:s.length,avg:s.length?s.reduce((a,b)=>a+b,0)/s.length:0,c:corr(s,xs.map(x=>x.v))}});
+  if(!rows.some(r=>r.n))return `<div class="box"><h2>Teilnoten</h2><p class="h">Noch keine Teilnoten vergeben. Sie sind optional – mit ihnen siehst du, was deine Gesamtnote am meisten bestimmt.</p></div>`;
+  const best=rows.filter(r=>r.c!=null).sort((a,b)=>b.c-a.c)[0];
+  return `<div class="box"><h2>Teilnoten</h2><p class="h">${best?"Am stärksten hängt deine Gesamtnote an <b>"+esc(best.l)+"</b>.":"Ab 5 Folgen mit Teilnote zeigt sich, was deine Gesamtnote am meisten bestimmt."}</p>${rows.map(r=>`<div class="row${r.n<3?" thin":""}"><span class="lab">${esc(r.l)}<small>${r.n} bewertet${r.c!=null?" · Zusammenhang "+(r.c>=0?"+":"−")+Math.abs(r.c).toFixed(2).replace(".",","):""}</small></span><span class="dv" style="background:none"><i style="left:0;width:${r.n?r.avg/5*100:0}%;background:var(--teal)"></i></span><span class="v">${r.n?num(r.avg):"–"}</span></div>`).join("")}</div>`}
 function renderStats(){
   const rated=EP.filter(e=>R[e[0]]).map(e=>({e,v:R[e[0]].note,r:R[e[0]]}));
   if(!rated.length){$("stats").innerHTML=`<div class="box"><h2>Noch nichts auszuwerten</h2><p class="h">Bewerte ein paar Folgen – hier erscheinen dann deine Tendenzen nach Figuren, Autor, Erzähler, Ära, Fall-Typ, Schauplatz und mehr. Belastbar wird es ab etwa 5–10 Folgen pro Gruppe.</p></div>`;return}
@@ -305,6 +368,7 @@ function renderStats(){
   const rank=a=>a.map(x=>`<div class="rank"><span class="cond" style="font-size:19px;color:var(--mute)">${x.e[0]}</span><span>${esc(x.e[1])}</span><span class="v" style="color:${col(x.v)}">${num(x.v)}</span></div>`).join("");
   const multi="Eine Folge mit mehreren Einträgen zählt in jeder ihrer Gruppen.";
   $("stats").innerHTML=`<div class="box"><div class="big"><div><b>${rated.length}</b>Folgen bewertet</div><div><b>${num(all)}</b>Ø Note</div><div><b>${num(Math.max(...rated.map(x=>x.v)))}</b>beste</div><div><b>${num(Math.min(...rated.map(x=>x.v)))}</b>schwächste</div></div></div>`+
+   subBox(rated)+
    grp("Figuren: mit vs. ohne","Balken = dein Schnitt mit der Figur minus ohne sie. Blass = weniger als 3 Bewertungen.",figs,all)+
    grp("Nach Fall-Typ",multi,mk(tags("fall",FALL),(x,l)=>x.r.fall.includes(l)),all)+
    grp("Nach Region",multi,mk(tags("reg",REG),(x,l)=>x.r.reg.includes(l)),all)+
@@ -321,15 +385,17 @@ function tab(stats){$("vList").hidden=stats;$("vStats").hidden=!stats;$("tList")
 $("tList").addEventListener("click",()=>tab(false));$("tStats").addEventListener("click",()=>tab(true));
 
 function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function backup(){dl("fragezeichen-backup-"+today()+".json",JSON.stringify({app:"ddf-ratings",v:2,saved:Date.now(),ratings:R}),"application/json");
+function backup(){dl("fragezeichen-backup-"+today()+".json",JSON.stringify({app:"ddf-ratings",v:3,saved:Date.now(),ratings:R,progress:P}),"application/json");
   try{localStorage.setItem("ddf-backup-count",String(Object.keys(R).length))}catch(e){}kpis();toast("Backup erstellt")}
 $("xJson").addEventListener("click",backup);$("nudgeB").addEventListener("click",backup);
 $("xCsv").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const rows=[["Nr","Titel","Note","Gehört am","Fall-Typ","Region","Umgebung","Notiz"]].concat(EP.filter(e=>R[e[0]]).map(e=>{const r=R[e[0]];return[e[0],e[1],String(r.note).replace(".",","),r.date?fmt(r.date):"",r.fall.join(", "),r.reg.join(", "),r.umg.join(", "),r.notiz||""]}));
+  const rows=[["Nr","Titel","Note","Spannung","Atmosphäre","Auflösung","Gehört am","Fall-Typ","Region","Umgebung","Notiz"]].concat(EP.filter(e=>R[e[0]]).map(e=>{const r=R[e[0]];return[e[0],e[1],String(r.note).replace(".",","),r.sub.sp||"",r.sub.at||"",r.sub.au||"",r.date?fmt(r.date):"",r.fall.join(", "),r.reg.join(", "),r.umg.join(", "),r.notiz||""]}));
   dl("fragezeichen-bewertungen-"+today()+".csv","﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n"),"text/csv");toast("CSV erstellt")});
 $("xIn").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const src=d&&d.ratings?d.ratings:d;let n=0;
-  for(const k in src){const v=norm(k,src[k]);if(v){R[k]=v;n++}}saveLocal();renderAll();toast(n+" Bewertungen geladen")}catch(err){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
+  for(const k in src){const v=norm(k,src[k]);if(v){R[k]=v;n++}}if(d&&d.progress)for(const k in d.progress){const v=normP(k,d.progress[k]);if(v)P[k]=v}saveP();saveLocal();renderAll();toast(n+" Bewertungen geladen")}catch(err){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
 
+{const h=location.hostname,seg=location.pathname.split("/").filter(Boolean)[0];if(/\.github\.io$/.test(h)){const u=h.replace(/\.github\.io$/,"");$("repoLink").href="https://github.com/"+encodeURIComponent(u)+"/"+(seg?encodeURIComponent(seg):"")}}
+$("footAbout").addEventListener("click",()=>{tab(true);setTimeout(()=>$("about").scrollIntoView({behavior:"smooth"}),50)});
 syncF();renderAll();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
